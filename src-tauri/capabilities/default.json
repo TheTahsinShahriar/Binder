@@ -1,0 +1,26 @@
+{
+  "identifier": "default",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "clipboard-manager:allow-read-text",
+    "dialog:allow-save",
+    "dialog:allow-open",
+    "opener:allow-reveal-item-in-dir",
+    { "identifier": "opener:allow-open-path", "allow": [{ "path": "**/*.pdf" }] },
+    { "identifier": "http:default", "allow": [{ "url": "https://www.scribd.com/*" }, { "url": "https://*.scribdassets.com/*" }] },
+    {
+      "identifier": "fs:allow-mkdir",
+      "allow": [{ "path": "$DOWNLOAD/**" }, { "path": "/storage/emulated/0/Download/**" }]
+    },
+    { "identifier": "fs:allow-exists", "allow": [{ "path": "$DOWNLOAD/**" }] },
+    {
+      "identifier": "fs:allow-read-file",
+      "allow": [{ "path": "$DOWNLOAD/**" }, { "path": "/storage/emulated/0/Download/**" }]
+    },
+    {
+      "identifier": "fs:allow-write-file",
+      "allow": [{ "path": "$DOWNLOAD/**" }, { "path": "/storage/emulated/0/Download/**" }]
+    }
+  ]
+}

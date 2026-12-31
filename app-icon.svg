@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff2d63"/>
+      <stop offset="1" stop-color="#f50031"/>
+    </linearGradient>
+  </defs>
+  <rect x="40" y="40" width="944" height="944" rx="220" fill="url(#bg)"/>
+  <!-- A "B" cut like a sheet of paper, with its corner folded over. -->
+  <path fill="#fff" fill-rule="evenodd" d="M412 228H598C708 228 772 290 772 376Q772 454 708 496Q802 536 802 644C802 736 726 796 618 796H308Q276 796 276 764V364ZM456 364V446H576A41 41 0 0 0 576 364ZM456 568V668H604A50 50 0 0 0 604 568Z"/>
+  <path fill="#ffb3c4" d="M412 228V332Q412 364 380 364H276Z"/>
+</svg>
