@@ -1,17 +1,15 @@
-import { memo, useCallback, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { memo, useCallback, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { read } from "../lib/reading";
 import { enqueue, prioritize, remove, retry, type Job } from "../lib/queue";
 import { isAndroid, openPdf } from "../lib/save";
+import { Cover } from "./Cover";
 import { Icon } from "./Icon";
 import { Menu, type MenuItem, type Point } from "./Menu";
 import { PlaylistDialog } from "./PlaylistDialog";
 
 const sizeOf = (bytes: number) =>
   bytes < 1048576 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
-
-/** Shows a framed thumbnail without its white border. */
-export const trimmed = (job: Pick<Job, "tone">) => ({ objectViewBox: job.tone?.trim }) as CSSProperties;
 
 export function detail(job: Job) {
   if (job.status === "error") return job.error;
@@ -110,7 +108,7 @@ export const Sheet = memo(function Sheet({ job, onError }: { job: Job; onError: 
       >
         <div className="page">
           <button className="cover" onClick={open} disabled={job.status !== "done"} aria-label={`Open ${job.title}`}>
-            {job.cover ? <img src={job.cover} alt="" loading="lazy" style={trimmed(job)} /> : <Icon name="file" size={24} />}
+            {job.cover ? <Cover src={job.cover} /> : <Icon name="file" size={24} />}
           </button>
         </div>
 

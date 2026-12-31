@@ -1,8 +1,9 @@
 import { useRef, type CSSProperties } from "react";
 import { forgetReading, read, turnPage, useLastRead, useReaderOpen } from "../lib/reading";
 import { remove, setPaused, usePaused, type Job } from "../lib/queue";
+import { Cover } from "./Cover";
 import { Icon } from "./Icon";
-import { detail, trimmed, useJobMenu } from "./Sheet";
+import { detail, useJobMenu } from "./Sheet";
 
 /** The download in progress, where a music app keeps its player. */
 export function NowBar({ jobs, floating, onOpen, onError, onProfile }: {
@@ -27,7 +28,7 @@ export function NowBar({ jobs, floating, onOpen, onError, onProfile }: {
     <>
     {floating && job.cover && (
       <button className="float" aria-label={`Show the player for ${job.title}`} title={job.title} onClick={onOpen} onContextMenu={show}>
-        <img src={job.cover} alt="" style={trimmed(job)} />
+        <Cover src={job.cover} />
       </button>
     )}
     <aside
@@ -59,7 +60,7 @@ export function NowBar({ jobs, floating, onOpen, onError, onProfile }: {
         </div>
         <div className="current">
           <button className="art" aria-label={`Show or hide the player for ${job.title}`}>
-            {job.cover ? <img src={job.cover} alt="" style={trimmed(job)} /> : <Icon name="file" size={24} />}
+            {job.cover ? <Cover src={job.cover} /> : <Icon name="file" size={24} />}
           </button>
           <span className="names">
             <strong>{job.title}</strong>
@@ -126,7 +127,7 @@ function ReadingBar({ open, onProfile }: { open: boolean; onProfile: (url: strin
       </div>
       <div className="current">
         <button className="art" aria-label={open ? "Close the reader" : `Continue reading ${doc.title}`}>
-          {doc.cover ? <img src={doc.cover} alt="" style={trimmed(doc)} /> : <Icon name="file" size={24} />}
+          {doc.cover ? <Cover src={doc.cover} /> : <Icon name="file" size={24} />}
         </button>
         <span className="names">
           <strong>{doc.title}</strong>

@@ -1,6 +1,7 @@
 import { remove, retryFailed, setPaused, unqueue, usePaused, type Job } from "../lib/queue";
+import { Cover } from "./Cover";
 import { Icon } from "./Icon";
-import { detail, Sheet, trimmed, useJobMenu } from "./Sheet";
+import { detail, Sheet, useJobMenu } from "./Sheet";
 
 const opened = Date.now();
 
@@ -36,7 +37,7 @@ export function NowPlaying({ job, jobs, onError }: { job: Job; jobs: Job[]; onEr
   return (
     <aside className="playing" onContextMenu={show}>
       <div className="art">
-        {job.cover ? <img src={job.cover} alt="" style={trimmed(job)} /> : <Icon name="file" size={24} />}
+        {job.cover ? <Cover src={job.cover} /> : <Icon name="file" size={24} />}
       </div>
       <h1>{job.title}</h1>
       <p>{paused ? "Paused" : detail(job)}</p>

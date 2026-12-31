@@ -9,6 +9,7 @@ import {
   rgb, setCharacterSpacing, setFillingColor, setFontAndSize, setTextMatrix, showText,
 } from "pdf-lib";
 import { enlargeInBackground } from "./enlarger";
+import { findFrame } from "./frame";
 import type { ScribdDocument } from "./scribd";
 
 const PT = 0.75; // CSS px -> PDF points
@@ -140,28 +141,36 @@ function parseColor(value: string) {
   return rgb((r || 0) / 255, (g || 0) / 255, (b || 0) / 255);
 }
 
-/** Where an image tile shows on the page, after its CSS clip. */
-function tileRect({ style }: HTMLElement) {
-  const x = px(style.left) ?? 0;
-  const y = px(style.top) ?? 0;
-  const [top, right, bottom, left] = style.clip.match(/-?[\d.]+/g)?.map(Number) ?? [0, px(style.width), px(style.height), 0];
-  return { left: x + (left ?? 0), top: y + (top ?? 0), right: x + (right ?? 0), bottom: y + (bottom ?? 0) };
-}
-
 /**
- * Many uploads put the cover picture small on a white page. Returns the picture's
- * own area when it sits well inside every edge and still fills most of the page.
+ * The part of the cover page inside its white border, if it has one. The page is put
+ * together small and looked at, because the border is often painted into the picture.
  */
-function coverArea(tiles: HTMLElement[], width: number, height: number) {
-  if (!tiles.length) return null;
-  const rects = tiles.map(tileRect);
-  const left = Math.min(...rects.map((r) => r.left));
-  const top = Math.min(...rects.map((r) => r.top));
-  const right = Math.max(...rects.map((r) => r.right));
-  const bottom = Math.max(...rects.map((r) => r.bottom));
-  const inset = Math.min(left / width, top / height, (width - right) / width, (height - bottom) / height);
-  const share = ((right - left) * (bottom - top)) / (width * height);
-  return inset > 0.03 && share > 0.4 ? { left, top, right, bottom } : null;
+async function coverArea(tiles: HTMLElement[], width: number, height: number, signal?: AbortSignal) {
+  if (!tiles.length) return;
+  const w = 480;
+  const scale = w / width;
+  const h = Math.round(height * scale);
+  const context = new OffscreenCanvas(w, h).getContext("2d")!;
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, w, h);
+  for (const el of tiles) {
+    const blob = await (await request(assetUrl(el.getAttribute("orig")!), signal)).blob();
+    const bitmap = await createImageBitmap(blob);
+    const x = px(el.style.left) ?? 0;
+    const y = px(el.style.top) ?? 0;
+    const tw = px(el.style.width) ?? bitmap.width;
+    const th = px(el.style.height) ?? bitmap.height;
+    const rect = el.style.clip.match(/-?[\d.]+/g)?.map(Number);
+    const [top, right, bottom, left] = rect?.length === 4 ? rect : [0, tw, th, 0];
+    context.save();
+    context.beginPath();
+    context.rect((x + left) * scale, (y + top) * scale, (right - left) * scale, (bottom - top) * scale);
+    context.clip();
+    context.drawImage(bitmap, x * scale, y * scale, tw * scale, th * scale);
+    context.restore();
+    bitmap.close();
+  }
+  return findFrame(context.getImageData(0, 0, w, h).data, w, h);
 }
 
 class PageWriter {
@@ -308,10 +317,17 @@ export async function buildPdf(
     if (layer) writer.text(layer, { size: 0, color: "#000", letter: 0, word: 0 }, { x: 0, top: 0 });
 
     // The cover is trimmed to its picture. Only the page box changes, so nothing is resampled.
-    const cover = isCover && i === 0 && !layer?.textContent?.trim() && coverArea(tiles.map((tile) => tile.el), width, height);
-    if (cover) {
-      const { left, top, right, bottom } = cover;
-      page.setMediaBox(left * PT, (height - bottom) * PT, (right - left) * PT, (bottom - top) * PT);
+    if (isCover && i === 0 && !layer?.textContent?.trim()) {
+      // Not being able to look is no reason to lose the document.
+      const frame = await coverArea(tiles.map((tile) => tile.el), width, height, signal).catch(() => undefined);
+      if (frame) {
+        page.setMediaBox(
+          frame.left * width * PT,
+          frame.bottom * height * PT,
+          (1 - frame.left - frame.right) * width * PT,
+          (1 - frame.top - frame.bottom) * height * PT,
+        );
+      }
     }
 
     onProgress(0.8 + ((i + 1) / pages.length) * 0.2);
