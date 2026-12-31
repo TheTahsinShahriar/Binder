@@ -35,12 +35,19 @@ export function findFrame(data: Uint8ClampedArray, width: number, height: number
   const sides = [top / height, right / width, bottom / height, left / width];
   // Slivers are trimmed on whichever side they are. A wider margin only counts as a
   // frame when it goes all the way round, or it may well be part of the design.
-  const sliver = Math.max(...sides) < 0.015;
+  const sliver = Math.max(...sides) < 0.03;
   if (Math.max(...sides) === 0 || (!sliver && Math.min(...sides) === 0) || (w * h) / (width * height) < 0.4) return;
   let ink = 0;
   for (let y = top; y < height - bottom; y++) for (let x = left; x < width - right; x++) if (!white(x, y)) ink++;
   // A picture fills its frame. A page of text is mostly white inside too, and keeps its margins.
   if (ink < w * h * 0.5) return;
+  // A deep band beside hairlines, such as a white title strip, is the design and stays.
+  if (Math.min(...sides) < 0.015 && Math.max(...sides) > 0.1) {
+    if (top > height * 0.015) top = 0;
+    if (right > width * 0.015) right = 0;
+    if (bottom > height * 0.015) bottom = 0;
+    if (left > width * 0.015) left = 0;
+  }
   // One pixel further in, so that no pale line is left along an edge.
   const past = (pixels: number, size: number) => (pixels ? (pixels + 1) / size : 0);
   return { top: past(top, height), right: past(right, width), bottom: past(bottom, height), left: past(left, width) };
