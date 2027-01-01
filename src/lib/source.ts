@@ -1,12 +1,18 @@
 // Where the reader gets its pages: a saved PDF, or Scribd itself, a page at a time.
 import { readFile } from "@tauri-apps/plugin-fs";
 // The legacy build also runs on the older web views some phones have.
-import { getDocument as openBytes, GlobalWorkerOptions, type PDFDocumentProxy, type PDFPageProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { getDocument as openBytes, GlobalWorkerOptions, TextLayer, type PDFDocumentProxy, type PDFPageProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
 import worker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import { buildPdf } from "./pdf";
 import { getDocument, type ScribdDocument } from "./scribd";
 
 GlobalWorkerOptions.workerSrc = worker;
+
+/** Lays the page's words, unseen, over its picture, so they can be selected and copied. */
+export async function addText(page: PDFPageProxy, container: HTMLElement) {
+  const text = new TextLayer({ textContentSource: page.streamTextContent(), container, viewport: page.getViewport({ scale: 1 }) });
+  await text.render();
+}
 
 export interface Source {
   count: number;

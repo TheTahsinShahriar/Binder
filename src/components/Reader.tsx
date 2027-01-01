@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { enqueue, useJobs } from "../lib/queue";
 import { describe, turnTo, type Reading } from "../lib/reading";
 import { isAndroid, openPdf } from "../lib/save";
-import { onlineSource, savedSource, type Source } from "../lib/source";
+import { addText, onlineSource, savedSource, type Source } from "../lib/source";
 import { Icon } from "./Icon";
 
 const MIN = 0.5;
@@ -40,7 +40,12 @@ function Page({ source, number, width, ratio }: { source: Source; number: number
       canvas.height = viewport.height;
       task = page.render({ canvas, viewport });
       await task.promise;
-      element.replaceChildren(canvas);
+      const words = document.createElement("div");
+      words.className = "textLayer";
+      element.style.setProperty("--natural", String(natural.width));
+      element.replaceChildren(canvas, words);
+      // A page that is only a scan has no words, and a picture is still a page.
+      await addText(page, words).catch(() => words.remove());
     }).catch(() => {
       if (!cancelled) element.textContent = "This page didn't load. Scroll away and back to try again.";
     });
@@ -54,7 +59,7 @@ function Page({ source, number, width, ratio }: { source: Source; number: number
     if (!near) box.current!.replaceChildren();
   }, [near]);
 
-  return <div ref={box} className="sheet-page" style={{ width, height: width * own }} />;
+  return <div ref={box} className="sheet-page" style={{ width, height: width * own, "--shown": width } as CSSProperties} />;
 }
 
 export function Reader({ reading, onClose }: { reading: Reading; onClose: () => void }) {
